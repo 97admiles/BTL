@@ -1,0 +1,17 @@
+{
+  "name": "@battlelearn/domain",
+  "version": "0.0.0",
+  "description": "Pure TypeScript domain types — no runtime dependencies",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.0",
+    "vitest": "^2.0.0"
+  }
+}

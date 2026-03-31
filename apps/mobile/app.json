@@ -1,0 +1,27 @@
+{
+  "expo": {
+    "name": "BattleLearn",
+    "slug": "battlelearn",
+    "version": "0.0.1",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "splash": {
+      "resizeMode": "contain",
+      "backgroundColor": "#0f0f0f"
+    },
+    "assetBundlePatterns": ["**/*"],
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "io.battlelearn.app"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#0f0f0f"
+      },
+      "package": "io.battlelearn.app"
+    },
+    "scheme": "battlelearn",
+    "plugins": ["expo-router"]
+  }
+}

@@ -1,0 +1,238 @@
+// packages/db/prisma/schema.prisma
+// Single source of truth for the database schema.
+// All model definitions mirror the domain types in packages/domain/src/types.ts.
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------------------
+// User & Auth
+// ---------------------------------------------------------------------------
+
+model User {
+  id                String   @id @default(cuid())
+  email             String?  @unique
+  nickname          String   @unique
+  tier              Tier     @default(bronze)
+  totalBattlePoints Int      @default(0)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  providers     UserProvider[]
+  skillCards    SkillCard[]
+  reviewQueue   ReviewQueue[]
+  studySessions StudySession[]
+  battlesAsChallenger Battle[] @relation("Challenger")
+  battlesAsDefender   Battle[] @relation("Defender")
+  battlesWon          Battle[] @relation("Winner")
+
+  @@map("users")
+}
+
+/// Separate table for OAuth providers — supports multiple providers per user.
+/// MVP: Kakao only. Structure allows Google/Apple without schema migration.
+model UserProvider {
+  id           String       @id @default(cuid())
+  userId       String
+  provider     AuthProvider
+  /// The user's ID as issued by the external OAuth provider
+  providerId   String
+  accessToken  String?
+  refreshToken String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerId])
+  @@map("user_providers")
+}
+
+// ---------------------------------------------------------------------------
+// Questions & Content
+// ---------------------------------------------------------------------------
+
+/// RULE: isApproved defaults to false. Questions MUST NOT be exposed via
+/// user-facing APIs until explicitly approved by an admin.
+model Question {
+  id            String       @id @default(cuid())
+  type          QuestionType
+  content       String
+  /// For multiple_choice: JSON array of option strings. Null for other types.
+  options       Json?
+  correctAnswer String
+  /// Difficulty: 1 (easiest) to 5 (hardest)
+  difficulty    Int
+  category      String
+  tags          String[]
+  /// RULE: must be set to true by admin before appearing in sessions/battles.
+  isApproved    Boolean      @default(false)
+  createdAt     DateTime     @default(now())
+
+  skillCards  SkillCard[]
+  reviewQueue ReviewQueue[]
+
+  @@map("questions")
+}
+
+// ---------------------------------------------------------------------------
+// Skill Card — learning asset produced by completing study sessions
+// ---------------------------------------------------------------------------
+
+model SkillCard {
+  id         String   @id @default(cuid())
+  ownerId    String
+  questionId String
+  /// Card level: 1 (new) to 5 (mastered)
+  level      Int      @default(1)
+  /// Attack stat in battle — scales with level × masteryRate
+  power      Int      @default(10)
+  /// Defense stat in battle — scales with level × masteryRate
+  defense    Int      @default(8)
+  /// Proportion of correct answers, 0.0–1.0
+  masteryRate Float   @default(0.0)
+  lastReviewedAt DateTime?
+  acquiredAt DateTime @default(now())
+
+  owner    User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  question Question @relation(fields: [questionId], references: [id])
+
+  attackerRounds BattleRound[] @relation("AttackerCard")
+  defenderRounds BattleRound[] @relation("DefenderCard")
+
+  @@unique([ownerId, questionId])
+  @@map("skill_cards")
+}
+
+// ---------------------------------------------------------------------------
+// Battle
+// ---------------------------------------------------------------------------
+
+model Battle {
+  id          String       @id @default(cuid())
+  challengerId String
+  defenderId   String
+  status      BattleStatus @default(waiting)
+  currentTurn Int          @default(1)
+  /// MVP: 'async' only. 'realtime' is a placeholder for future WebSocket mode.
+  mode        BattleMode   @default(async)
+  winnerId    String?
+  createdAt   DateTime     @default(now())
+  completedAt DateTime?
+
+  challenger User          @relation("Challenger", fields: [challengerId], references: [id])
+  defender   User          @relation("Defender",   fields: [defenderId],   references: [id])
+  winner     User?         @relation("Winner",     fields: [winnerId],     references: [id])
+  rounds     BattleRound[]
+
+  @@map("battles")
+}
+
+model BattleRound {
+  id              String   @id @default(cuid())
+  battleId        String
+  attackerCardId  String
+  defenderCardId  String
+  attackerAnswer  String?
+  defenderAnswer  String?
+  attackerCorrect Boolean  @default(false)
+  defenderCorrect Boolean  @default(false)
+  /// Damage dealt this round — 0 if attacker answered incorrectly
+  damageDealt     Int      @default(0)
+  roundNumber     Int
+
+  battle       Battle    @relation(fields: [battleId],       references: [id], onDelete: Cascade)
+  attackerCard SkillCard @relation("AttackerCard", fields: [attackerCardId], references: [id])
+  defenderCard SkillCard @relation("DefenderCard", fields: [defenderCardId], references: [id])
+
+  @@map("battle_rounds")
+}
+
+// ---------------------------------------------------------------------------
+// Review Queue — spaced practice scheduler
+// ---------------------------------------------------------------------------
+
+model ReviewQueue {
+  id           String       @id @default(cuid())
+  userId       String
+  questionId   String
+  /// Higher priority = reviewed sooner. Adjusted by failCount, battle results, time since last review.
+  priority     Int          @default(50)
+  nextReviewAt DateTime
+  failCount    Int          @default(0)
+  successCount Int          @default(0)
+  /// 'battle': flagged from battle loss. 'study': scheduled by spaced repetition.
+  source       ReviewSource
+
+  user     User     @relation(fields: [userId],     references: [id], onDelete: Cascade)
+  question Question @relation(fields: [questionId], references: [id])
+
+  @@unique([userId, questionId])
+  @@map("review_queue")
+}
+
+// ---------------------------------------------------------------------------
+// Study Session
+// ---------------------------------------------------------------------------
+
+model StudySession {
+  id               String   @id @default(cuid())
+  userId           String
+  correctCount     Int      @default(0)
+  totalCount       Int      @default(0)
+  completedAt      DateTime @default(now())
+  /// JSON array of SkillCard IDs generated or updated during this session
+  cardIdsGenerated Json     @default("[]")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("study_sessions")
+}
+
+// ---------------------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------------------
+
+enum Tier {
+  bronze
+  silver
+  gold
+  platinum
+  diamond
+  master
+}
+
+enum AuthProvider {
+  kakao
+  google
+  apple
+}
+
+enum QuestionType {
+  multiple_choice
+  short_answer
+  true_false
+}
+
+enum BattleStatus {
+  waiting
+  active
+  completed
+  abandoned
+}
+
+/// MVP: only 'async' is implemented. 'realtime' reserved for WebSocket mode.
+enum BattleMode {
+  async
+  realtime
+}
+
+enum ReviewSource {
+  battle
+  study
+}

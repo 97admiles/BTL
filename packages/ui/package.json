@@ -1,0 +1,16 @@
+{
+  "name": "@battlelearn/ui",
+  "version": "0.0.0",
+  "description": "Shared UI components (placeholder — Sprint 0)",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "dev": "echo 'No dev server for ui package'",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.0"
+  }
+}

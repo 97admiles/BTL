@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pnpm install:*)",
+      "Bash(npm --version)",
+      "Read(//c/Users/ETK/AppData/Local/**)",
+      "Read(//c/Users/ETK/AppData/Roaming/npm/**)",
+      "Bash(npm install:*)",
+      "Bash(export PATH=\"$PATH:/c/Users/ETK/AppData/Roaming/npm\")",
+      "Bash(pnpm --version)",
+      "Bash(pnpm test:*)",
+      "Bash(pnpm --filter @battlelearn/db db:generate)",
+      "Bash(ls /c/Users/ETK/Desktop/battlelearn/apps/mobile/app/\\\\\\(tabs\\\\\\)/)",
+      "Bash(cat /c/Users/ETK/Desktop/battlelearn/apps/mobile/app/\\\\\\(tabs\\\\\\)/_layout.tsx)",
+      "Bash(cat /c/Users/ETK/Desktop/battlelearn/apps/mobile/app/\\\\\\(tabs\\\\\\)/index.tsx)"
+    ]
+  }
+}
