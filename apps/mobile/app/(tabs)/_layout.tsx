@@ -1,19 +1,22 @@
 /**
  * app/(tabs)/_layout.tsx
  *
- * 하단 탭 네비게이션 레이아웃.
- * 탭 5개: 홈 / 학습 / 카드 / 배틀 / 프로필
+ * 하단 탭 네비게이션. 모던 미니멀 탭바.
+ * active: 프라이머리 컬러 아이콘 + subtle 배경 pill.
+ * inactive: 뮤트 컬러.
  */
 
-import { Text } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import { Tabs } from 'expo-router';
 import { Colors } from '@/constants/colors';
 
-function TabIcon({ emoji, color }: { emoji: string; color: string }) {
+function TabIcon({ emoji, focused }: { emoji: string; focused: boolean }) {
   return (
-    <Text style={{ fontSize: 20, opacity: color === Colors.primary ? 1 : 0.6 }}>
-      {emoji}
-    </Text>
+    <View style={styles.iconOuter}>
+      <View style={[styles.iconWrap, focused && styles.iconWrapActive]}>
+        <Text style={[styles.emoji, focused && styles.emojiActive]}>{emoji}</Text>
+      </View>
+    </View>
   );
 }
 
@@ -21,66 +24,87 @@ export default function TabLayout() {
   return (
     <Tabs
       screenOptions={{
+        headerShown: false,
         tabBarStyle: {
           backgroundColor: Colors.surface,
+          borderTopWidth: StyleSheet.hairlineWidth,
           borderTopColor: Colors.border,
-          borderTopWidth: 1,
-          height: 60,
-          paddingBottom: 8,
+          height: 72,
+          paddingBottom: 10,
           paddingTop: 6,
+          elevation: 0,
         },
         tabBarActiveTintColor: Colors.primary,
         tabBarInactiveTintColor: Colors.textMuted,
         tabBarLabelStyle: {
           fontSize: 10,
           fontWeight: '600',
+          marginTop: 2,
         },
-        headerStyle: { backgroundColor: Colors.background },
-        headerTintColor: Colors.text,
-        headerTitleStyle: { fontWeight: '700', fontSize: 18 },
-        headerShadowVisible: false,
       }}
     >
       <Tabs.Screen
         name="index"
         options={{
-          title: 'BattleLearn',
           tabBarLabel: '홈',
-          tabBarIcon: ({ color }) => <TabIcon emoji="🏠" color={color} />,
+          tabBarIcon: ({ focused }) => <TabIcon emoji="🏠" focused={focused} />,
         }}
       />
       <Tabs.Screen
         name="study"
         options={{
-          title: '학습',
           tabBarLabel: '학습',
-          tabBarIcon: ({ color }) => <TabIcon emoji="📚" color={color} />,
+          tabBarIcon: ({ focused }) => <TabIcon emoji="📚" focused={focused} />,
         }}
       />
       <Tabs.Screen
         name="cards"
         options={{
-          title: '스킬카드',
           tabBarLabel: '카드',
-          tabBarIcon: ({ color }) => <TabIcon emoji="🃏" color={color} />,
+          tabBarIcon: ({ focused }) => <TabIcon emoji="🃏" focused={focused} />,
         }}
       />
       <Tabs.Screen
         name="battle"
         options={{
-          title: '배틀',
           tabBarLabel: '배틀',
-          tabBarIcon: ({ color }) => <TabIcon emoji="⚔️" color={color} />,
+          tabBarIcon: ({ focused }) => <TabIcon emoji="⚔️" focused={focused} />,
         }}
       />
       <Tabs.Screen
         name="profile"
         options={{
-          title: '프로필',
           tabBarLabel: '프로필',
-          tabBarIcon: ({ color }) => <TabIcon emoji="👤" color={color} />,
+          tabBarIcon: ({ focused }) => <TabIcon emoji="👤" focused={focused} />,
         }}
       />
     </Tabs>
   );
 }
+
+const styles = StyleSheet.create({
+  iconOuter: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: 44,
+    height: 32,
+  },
+  iconWrap: {
+    width: 36,
+    height: 28,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  iconWrapActive: {
+    backgroundColor: `${Colors.primary}18`,
+  },
+  emoji: {
+    fontSize: 18,
+    opacity: 0.5,
+  },
+  emojiActive: {
+    opacity: 1,
+    fontSize: 20,
+  },
+});

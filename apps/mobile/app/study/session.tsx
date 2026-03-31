@@ -13,9 +13,10 @@
  */
 
 import React, { useState, useMemo } from 'react';
-import { View, Text, ScrollView, StyleSheet, Animated } from 'react-native';
+import { View, Text, ScrollView, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Colors } from '@/constants/colors';
+import { Spacing, BorderRadius, FontSize, FontWeight } from '@/constants/design-tokens';
 import { getSessionQuestions } from '@/constants/mock-questions';
 import { QuestionCard } from '@/components/study/QuestionCard';
 import { AnswerOptions } from '@/components/study/AnswerOptions';
@@ -30,7 +31,6 @@ interface AnswerRecord {
   isCorrect: boolean;
 }
 
-// 세션 완료 결과 화면
 function SessionResult({
   records,
   totalQuestions,
@@ -44,8 +44,8 @@ function SessionResult({
 }) {
   const correctCount = records.filter((r) => r.isCorrect).length;
   const correctRate = Math.round((correctCount / totalQuestions) * 100);
-  // 정답률 80% 이상이면 카드 획득 (mock 규칙)
   const cardsEarned = records.filter((r) => r.isCorrect).length;
+  const wrongCount = totalQuestions - correctCount;
 
   return (
     <ScrollView style={styles.scroll} contentContainerStyle={styles.resultContent}>
@@ -53,45 +53,55 @@ function SessionResult({
         {correctRate >= 80 ? '🏆' : correctRate >= 60 ? '👍' : '💪'}
       </Text>
       <Text style={styles.resultTitle}>세션 완료!</Text>
+      <Text style={styles.resultSubtitle}>
+        {correctRate >= 80 ? '훌륭해요! 카드가 강화됩니다' : correctRate >= 60 ? '좋은 결과예요!' : '계속 도전하세요!'}
+      </Text>
 
-      <Card variant="highlight" style={styles.resultStats}>
-        <View style={styles.resultStatRow}>
-          <Text style={styles.resultStatLabel}>정답</Text>
-          <Text style={[styles.resultStatValue, { color: Colors.success }]}>
+      <View style={styles.resultStatsGrid}>
+        <View style={styles.resultStatBox}>
+          <Text style={[styles.resultStatBigValue, { color: Colors.success }]}>
             {correctCount}/{totalQuestions}
           </Text>
+          <Text style={styles.resultStatSmallLabel}>정답</Text>
         </View>
-        <View style={styles.resultStatRow}>
-          <Text style={styles.resultStatLabel}>정답률</Text>
-          <Text
-            style={[
-              styles.resultStatValue,
-              {
-                color:
-                  correctRate >= 80
-                    ? Colors.success
-                    : correctRate >= 60
-                    ? Colors.accent
-                    : Colors.danger,
-              },
-            ]}
-          >
+        <View style={styles.resultStatBox}>
+          <Text style={[
+            styles.resultStatBigValue,
+            {
+              color: correctRate >= 80
+                ? Colors.success
+                : correctRate >= 60
+                ? Colors.accent
+                : Colors.danger,
+            },
+          ]}>
             {correctRate}%
           </Text>
+          <Text style={styles.resultStatSmallLabel}>정답률</Text>
         </View>
-        <View style={styles.resultStatRow}>
-          <Text style={styles.resultStatLabel}>획득 카드</Text>
-          <Text style={[styles.resultStatValue, { color: Colors.secondary }]}>
-            +{cardsEarned}장
-          </Text>
-        </View>
-      </Card>
+      </View>
 
-      {correctRate < 80 && (
+      {cardsEarned > 0 && (
+        <View style={styles.cardEarnBanner}>
+          <Text style={styles.cardEarnEmoji}>🃏</Text>
+          <View style={styles.cardEarnInfo}>
+            <Text style={styles.cardEarnTitle}>카드 획득!</Text>
+            <Text style={styles.cardEarnValue}>+{cardsEarned}장 스킬카드</Text>
+          </View>
+        </View>
+      )}
+
+      {wrongCount > 0 && (
         <Card variant="danger" style={styles.reviewHint}>
-          <Text style={styles.reviewHintText}>
-            🔁 틀린 문제 {totalQuestions - correctCount}개가 복습 큐에 추가됩니다.
-          </Text>
+          <View style={styles.reviewHintRow}>
+            <Text style={styles.reviewHintIcon}>🔁</Text>
+            <View style={styles.reviewHintContent}>
+              <Text style={styles.reviewHintTitle}>복습 큐 추가</Text>
+              <Text style={styles.reviewHintText}>
+                틀린 문제 {wrongCount}개가 복습 큐에 추가됩니다
+              </Text>
+            </View>
+          </View>
         </Card>
       )}
 
@@ -105,8 +115,6 @@ function SessionResult({
 
 export default function SessionScreen() {
   const router = useRouter();
-
-  // 세션 시작 시 문제 고정 — 세션 중 shuffle 방지
   const questions = useMemo(() => getSessionQuestions(SESSION_SIZE), []);
 
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -162,21 +170,22 @@ export default function SessionScreen() {
     return null;
   }
 
+  const progressPercent = ((currentIndex + (isAnswered ? 1 : 0)) / questions.length) * 100;
+
   return (
     <View style={styles.container}>
       {/* 진행 상태 바 */}
       <View style={styles.progressContainer}>
         <View style={styles.progressTrack}>
           <View
-            style={[
-              styles.progressFill,
-              { width: `${((currentIndex + (isAnswered ? 1 : 0)) / questions.length) * 100}%` },
-            ]}
+            style={[styles.progressFill, { width: `${progressPercent}%` }]}
           />
         </View>
-        <Text style={styles.progressText}>
-          {currentIndex + 1}/{questions.length}
-        </Text>
+        <View style={styles.progressCounterBadge}>
+          <Text style={styles.progressText}>
+            {currentIndex + 1} / {questions.length}
+          </Text>
+        </View>
       </View>
 
       <ScrollView
@@ -184,14 +193,12 @@ export default function SessionScreen() {
         contentContainerStyle={styles.sessionContent}
         showsVerticalScrollIndicator={false}
       >
-        {/* 문제 카드 */}
         <QuestionCard
           question={currentQuestion}
           questionNumber={currentIndex + 1}
           totalQuestions={questions.length}
         />
 
-        {/* 보기 */}
         <AnswerOptions
           options={currentQuestion.options}
           correctIndex={currentQuestion.correctIndex}
@@ -199,20 +206,28 @@ export default function SessionScreen() {
           onSelect={handleSelect}
         />
 
-        {/* 해설 (정답 선택 후 표시) */}
         {isAnswered && (
           <Card
             variant={isCorrect ? 'highlight' : 'danger'}
             style={styles.explanationCard}
           >
-            <Text style={[styles.feedbackLabel, { color: isCorrect ? Colors.success : Colors.danger }]}>
-              {isCorrect ? '✓ 정답입니다!' : '✗ 오답입니다'}
-            </Text>
+            <View style={styles.feedbackRow}>
+              <View style={[
+                styles.feedbackIcon,
+                { backgroundColor: isCorrect ? `${Colors.success}22` : `${Colors.danger}22` },
+              ]}>
+                <Text style={styles.feedbackIconText}>
+                  {isCorrect ? '✓' : '✗'}
+                </Text>
+              </View>
+              <Text style={[styles.feedbackLabel, { color: isCorrect ? Colors.success : Colors.danger }]}>
+                {isCorrect ? '정답입니다!' : '오답입니다'}
+              </Text>
+            </View>
             <Text style={styles.explanationText}>{currentQuestion.explanation}</Text>
           </Card>
         )}
 
-        {/* 다음 문제 버튼 */}
         {isAnswered && (
           <Button
             label={currentIndex + 1 >= questions.length ? '결과 확인' : '다음 문제 →'}
@@ -223,7 +238,7 @@ export default function SessionScreen() {
           />
         )}
 
-        <View style={{ height: 24 }} />
+        <View style={{ height: Spacing.xxl }} />
       </ScrollView>
     </View>
   );
@@ -237,99 +252,176 @@ const styles = StyleSheet.create({
   progressContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    gap: 10,
+    paddingHorizontal: Spacing.lg,
+    paddingVertical: Spacing.md,
+    gap: Spacing.md,
     backgroundColor: Colors.background,
     borderBottomWidth: 1,
     borderBottomColor: Colors.border,
   },
   progressTrack: {
     flex: 1,
-    height: 6,
+    height: 8,
     backgroundColor: Colors.border,
-    borderRadius: 3,
+    borderRadius: 4,
     overflow: 'hidden',
   },
   progressFill: {
     height: '100%',
     backgroundColor: Colors.primary,
-    borderRadius: 3,
+    borderRadius: 4,
+  },
+  progressCounterBadge: {
+    backgroundColor: Colors.surfaceElevated,
+    borderRadius: BorderRadius.sm,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.xs + 1,
   },
   progressText: {
-    fontSize: 13,
-    color: Colors.textMuted,
-    fontWeight: '700',
+    fontSize: FontSize.md,
+    color: Colors.textSecondary,
+    fontWeight: FontWeight.bold,
     fontVariant: ['tabular-nums'],
-    width: 32,
-    textAlign: 'right',
   },
   scroll: {
     flex: 1,
   },
   sessionContent: {
-    padding: 16,
-    gap: 14,
+    padding: Spacing.lg,
+    gap: Spacing.lg,
   },
   explanationCard: {
-    padding: 14,
-    gap: 8,
+    padding: Spacing.lg,
+    gap: Spacing.md,
+  },
+  feedbackRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.md,
+  },
+  feedbackIcon: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  feedbackIconText: {
+    fontSize: FontSize.base,
+    fontWeight: FontWeight.extrabold,
+    color: Colors.text,
   },
   feedbackLabel: {
-    fontSize: 15,
-    fontWeight: '800',
+    fontSize: FontSize.base,
+    fontWeight: FontWeight.extrabold,
   },
   explanationText: {
-    fontSize: 13,
-    color: Colors.text,
+    fontSize: FontSize.md,
+    color: Colors.textSecondary,
     lineHeight: 20,
   },
   // Result screen
   resultContent: {
-    padding: 24,
+    padding: Spacing.xxl,
     alignItems: 'center',
-    gap: 16,
-    paddingBottom: 40,
+    gap: Spacing.lg,
+    paddingBottom: Spacing.xxxxl,
   },
   resultEmoji: {
-    fontSize: 72,
-    marginTop: 20,
+    fontSize: 80,
+    marginTop: Spacing.xxl,
   },
   resultTitle: {
-    fontSize: 28,
-    fontWeight: '900',
+    fontSize: FontSize.xxxl,
+    fontWeight: FontWeight.black,
     color: Colors.text,
+    letterSpacing: -0.5,
   },
-  resultStats: {
-    width: '100%',
-    gap: 12,
-  },
-  resultStatRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  resultStatLabel: {
-    fontSize: 15,
+  resultSubtitle: {
+    fontSize: FontSize.base,
     color: Colors.textMuted,
   },
-  resultStatValue: {
-    fontSize: 22,
-    fontWeight: '900',
+  resultStatsGrid: {
+    flexDirection: 'row',
+    gap: Spacing.md,
+    width: '100%',
+  },
+  resultStatBox: {
+    flex: 1,
+    backgroundColor: Colors.surface,
+    borderRadius: BorderRadius.lg,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    padding: Spacing.xl,
+    alignItems: 'center',
+    gap: Spacing.xs,
+  },
+  resultStatBigValue: {
+    fontSize: FontSize.xxxl,
+    fontWeight: FontWeight.black,
     fontVariant: ['tabular-nums'],
+  },
+  resultStatSmallLabel: {
+    fontSize: FontSize.sm,
+    color: Colors.textMuted,
+    fontWeight: FontWeight.medium,
+  },
+  cardEarnBanner: {
+    width: '100%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.md,
+    backgroundColor: `${Colors.secondary}15`,
+    borderWidth: 1,
+    borderColor: `${Colors.secondary}44`,
+    borderRadius: BorderRadius.lg,
+    padding: Spacing.lg,
+  },
+  cardEarnEmoji: {
+    fontSize: 32,
+  },
+  cardEarnInfo: {
+    flex: 1,
+    gap: 2,
+  },
+  cardEarnTitle: {
+    fontSize: FontSize.base,
+    fontWeight: FontWeight.bold,
+    color: Colors.secondary,
+  },
+  cardEarnValue: {
+    fontSize: FontSize.xl,
+    fontWeight: FontWeight.black,
+    color: Colors.text,
   },
   reviewHint: {
     width: '100%',
-    padding: 12,
+    padding: Spacing.lg,
+  },
+  reviewHintRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.md,
+  },
+  reviewHintIcon: {
+    fontSize: 24,
+  },
+  reviewHintContent: {
+    flex: 1,
+    gap: 2,
+  },
+  reviewHintTitle: {
+    fontSize: FontSize.base,
+    fontWeight: FontWeight.bold,
+    color: Colors.danger,
   },
   reviewHintText: {
-    fontSize: 13,
-    color: Colors.danger,
-    fontWeight: '600',
+    fontSize: FontSize.md,
+    color: Colors.textMuted,
   },
   resultActions: {
     width: '100%',
-    gap: 10,
-    marginTop: 8,
+    gap: Spacing.md,
+    marginTop: Spacing.sm,
   },
 });

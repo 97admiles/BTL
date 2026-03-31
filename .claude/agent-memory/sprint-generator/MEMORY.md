@@ -1,3 +1,4 @@
 - [User Profile](user_profile.md) — 대표/기획자, 한국어 응답 필수, 에이전트 워크플로우 운영
 - [Project: BattleLearn Sprint 0](project_sprint0.md) — 모노레포 스캐폴딩 완료 상태 및 핵심 결정사항
+- [Project: Mobile App Sprint 1](project_mobile_sprint1.md) — 6개 화면 UI 목업 완성, 컴포넌트/mock 데이터 구조
 - [Feedback: Coding Rules](feedback_coding_rules.md) — strict TypeScript, no-any, domain 순수성 등 절대 규칙

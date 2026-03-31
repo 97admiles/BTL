@@ -2,29 +2,13 @@
  * components/home/QuickStats.tsx
  *
  * 홈 화면 빠른 통계 패널.
- * 연속 학습일, 보유 카드 수, 배틀 승률을 보여준다.
+ * 연속 학습일, 보유 카드 수, 배틀 승률을 각각의 미니 카드로 보여준다.
  */
 
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Colors } from '@/constants/colors';
-
-interface StatItemProps {
-  icon: string;
-  label: string;
-  value: string;
-  color?: string;
-}
-
-function StatItem({ icon, label, value, color = Colors.text }: StatItemProps) {
-  return (
-    <View style={styles.statItem}>
-      <Text style={styles.statIcon}>{icon}</Text>
-      <Text style={[styles.statValue, { color }]}>{value}</Text>
-      <Text style={styles.statLabel}>{label}</Text>
-    </View>
-  );
-}
+import { Spacing, FontSize, FontWeight, BorderRadius } from '@/constants/design-tokens';
 
 interface QuickStatsProps {
   consecutiveDays: number;
@@ -33,62 +17,53 @@ interface QuickStatsProps {
 }
 
 export function QuickStats({ consecutiveDays, totalCards, battleWinRate }: QuickStatsProps) {
+  const stats = [
+    { icon: '🔥', value: `${consecutiveDays}`, label: '연속 학습', color: Colors.accent },
+    { icon: '🃏', value: `${totalCards}`, label: '보유 카드', color: Colors.secondary },
+    { icon: '⚔️', value: `${battleWinRate}%`, label: '배틀 승률', color: Colors.primary },
+  ];
+
   return (
-    <View style={styles.container}>
-      <StatItem
-        icon="🔥"
-        label="연속 학습"
-        value={`${consecutiveDays}일`}
-        color={Colors.accent}
-      />
-      <View style={styles.divider} />
-      <StatItem
-        icon="🃏"
-        label="보유 카드"
-        value={`${totalCards}장`}
-        color={Colors.secondary}
-      />
-      <View style={styles.divider} />
-      <StatItem
-        icon="⚔️"
-        label="배틀 승률"
-        value={`${battleWinRate}%`}
-        color={Colors.success}
-      />
+    <View style={styles.row}>
+      {stats.map((stat) => (
+        <View
+          key={stat.label}
+          style={[styles.card, { backgroundColor: `${stat.color}08` }]}
+        >
+          <Text style={styles.icon}>{stat.icon}</Text>
+          <Text style={[styles.value, { color: stat.color }]}>{stat.value}</Text>
+          <Text style={styles.label}>{stat.label}</Text>
+        </View>
+      ))}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  row: {
     flexDirection: 'row',
-    backgroundColor: Colors.surface,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    paddingVertical: 16,
-    paddingHorizontal: 8,
+    gap: Spacing.md,
   },
-  statItem: {
+  card: {
     flex: 1,
     alignItems: 'center',
-    gap: 4,
+    paddingVertical: Spacing.lg,
+    borderRadius: BorderRadius.lg,
+    borderWidth: 1,
+    borderColor: Colors.glassBorder as string,
+    gap: Spacing.xs,
   },
-  statIcon: {
-    fontSize: 22,
+  icon: {
+    fontSize: 16,
   },
-  statValue: {
-    fontSize: 18,
-    fontWeight: '900',
+  value: {
+    fontSize: FontSize.xxl,
+    fontWeight: FontWeight.black,
     fontVariant: ['tabular-nums'],
   },
-  statLabel: {
-    fontSize: 11,
+  label: {
+    fontSize: FontSize.xs,
+    fontWeight: FontWeight.medium,
     color: Colors.textMuted,
-  },
-  divider: {
-    width: 1,
-    backgroundColor: Colors.border,
-    marginVertical: 4,
   },
 });

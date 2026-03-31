@@ -1,13 +1,15 @@
 /**
  * components/battle/BattleCard.tsx
  *
- * 배틀에서 사용하는 카드 선택 버튼 컴포넌트.
- * 선택 시 primary 보더로 강조.
+ * JRPG 커맨드 메뉴 스타일 카드 선택 버튼.
+ * 4장이 한 행에 들어가는 컴팩트 레이아웃.
+ * 선택 시 ▶ 커서로 강조.
  */
 
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, Platform } from 'react-native';
 import { Colors } from '@/constants/colors';
+import { FontSize, Spacing } from '@/constants/design-tokens';
 import type { MockSkillCard } from '@/constants/mock-cards';
 
 interface BattleCardProps {
@@ -17,7 +19,24 @@ interface BattleCardProps {
   disabled?: boolean;
 }
 
+const CATEGORY_COLORS: Record<string, string> = {
+  vocabulary: Colors.pixelGreen,
+  grammar: Colors.pixelBlue,
+  reading: Colors.pixelYellow,
+  business: Colors.pixelPurple,
+};
+
+const CATEGORY_LABELS: Record<string, string> = {
+  vocabulary: 'VOC',
+  grammar: 'GRM',
+  reading: 'RDG',
+  business: 'BIZ',
+};
+
 export function BattleCard({ card, isSelected, onSelect, disabled = false }: BattleCardProps) {
+  const typeColor = CATEGORY_COLORS[card.questionCategory] ?? Colors.pixelGreen;
+  const typeLabel = CATEGORY_LABELS[card.questionCategory] ?? '???';
+
   return (
     <TouchableOpacity
       style={[styles.container, isSelected && styles.selected, disabled && styles.disabled]}
@@ -25,65 +44,66 @@ export function BattleCard({ card, isSelected, onSelect, disabled = false }: Bat
       activeOpacity={0.8}
       disabled={disabled}
     >
+      {isSelected && <Text style={styles.cursor}>▶</Text>}
       <Text style={styles.emoji}>{card.emoji}</Text>
-      <View style={styles.info}>
-        <Text style={styles.name} numberOfLines={1}>{card.name}</Text>
-        <Text style={styles.power}>⚔️ {card.power}</Text>
+      <Text style={styles.name} numberOfLines={1}>{card.name}</Text>
+      <Text style={styles.power}>ATK {card.power}</Text>
+      <View style={[styles.typeBadge, { backgroundColor: typeColor }]}>
+        <Text style={styles.typeText}>{typeLabel}</Text>
       </View>
-      {isSelected && (
-        <View style={styles.selectedIndicator}>
-          <Text style={styles.checkmark}>✓</Text>
-        </View>
-      )}
     </TouchableOpacity>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    flexDirection: 'row',
+    flex: 1,
     alignItems: 'center',
-    gap: 10,
-    backgroundColor: Colors.surface,
-    borderRadius: 12,
-    borderWidth: 1.5,
-    borderColor: Colors.border,
-    padding: 12,
+    paddingVertical: Spacing.sm,
+    paddingHorizontal: Spacing.xs,
+    backgroundColor: Colors.pixelBg,
+    borderWidth: 2,
+    borderColor: Colors.pixelBorder,
+    gap: 2,
   },
   selected: {
-    borderColor: Colors.primary,
-    backgroundColor: `${Colors.primary}22`,
+    borderColor: Colors.pixelYellow,
+    backgroundColor: '#1a1a0e',
   },
   disabled: {
-    opacity: 0.5,
+    opacity: 0.4,
+  },
+  cursor: {
+    position: 'absolute',
+    top: 2,
+    left: 2,
+    fontSize: 8,
+    color: Colors.pixelYellow,
   },
   emoji: {
-    fontSize: 28,
-  },
-  info: {
-    flex: 1,
+    fontSize: 20,
   },
   name: {
-    fontSize: 14,
+    fontSize: FontSize.xs,
     fontWeight: '700',
     color: Colors.text,
+    textAlign: 'center',
   },
   power: {
-    fontSize: 12,
-    color: Colors.danger,
-    marginTop: 2,
-  },
-  selectedIndicator: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    backgroundColor: Colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  checkmark: {
-    fontSize: 12,
-    color: Colors.text,
+    fontSize: 9,
     fontWeight: '800',
+    color: Colors.pixelRed,
+    fontFamily: Platform.select({ ios: 'Menlo', android: 'monospace' }),
+  },
+  typeBadge: {
+    paddingHorizontal: 4,
+    paddingVertical: 1,
+  },
+  typeText: {
+    fontSize: 7,
+    fontWeight: '900',
+    color: Colors.pixelBg,
+    letterSpacing: 0.5,
+    fontFamily: Platform.select({ ios: 'Menlo', android: 'monospace' }),
   },
 });

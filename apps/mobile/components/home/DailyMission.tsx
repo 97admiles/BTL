@@ -2,12 +2,14 @@
  * components/home/DailyMission.tsx
  *
  * 오늘의 미션 카드. 목표 달성 진행률을 시각적으로 보여준다.
+ * 홈 화면에서는 히어로 카드에 인라인되지만, 다른 곳에서 독립 사용 가능.
  */
 
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Card } from '@/components/ui/Card';
 import { Colors } from '@/constants/colors';
+import { Spacing, FontSize, FontWeight, BorderRadius } from '@/constants/design-tokens';
 
 interface DailyMissionProps {
   target: number;
@@ -19,19 +21,18 @@ export function DailyMission({ target, completed }: DailyMissionProps) {
   const isDone = progress >= 1;
 
   return (
-    <Card variant="highlight" style={styles.container}>
+    <Card variant={isDone ? 'accent' : 'highlight'} style={styles.container}>
       <View style={styles.header}>
         <Text style={styles.icon}>🎯</Text>
         <View style={styles.titleGroup}>
           <Text style={styles.title}>오늘의 미션</Text>
           <Text style={styles.subtitle}>
-            {isDone ? '완료! 내일도 도전하세요 🎉' : `${completed}/${target} 문제 완료`}
+            {isDone ? '완료! 내일도 도전하세요' : `${completed}/${target} 문제 완료`}
           </Text>
         </View>
         <Text style={styles.percentage}>{Math.round(progress * 100)}%</Text>
       </View>
 
-      {/* 진행률 바 */}
       <View style={styles.barTrack}>
         <View
           style={[
@@ -41,62 +42,53 @@ export function DailyMission({ target, completed }: DailyMissionProps) {
           ]}
         />
       </View>
-
-      <Text style={styles.detail}>
-        영어 어휘 학습 · 목표 {target}문제
-      </Text>
     </Card>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    gap: 10,
+    gap: Spacing.md,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: Spacing.md,
   },
   icon: {
-    fontSize: 28,
+    fontSize: 24,
   },
   titleGroup: {
     flex: 1,
+    gap: 2,
   },
   title: {
-    fontSize: 15,
-    fontWeight: '700',
+    fontSize: FontSize.base,
+    fontWeight: FontWeight.bold,
     color: Colors.text,
   },
   subtitle: {
-    fontSize: 12,
+    fontSize: FontSize.sm,
     color: Colors.textMuted,
-    marginTop: 2,
   },
   percentage: {
-    fontSize: 20,
-    fontWeight: '900',
-    color: Colors.accent,
-    // 게임 수치는 모노스페이스 느낌
+    fontSize: FontSize.xl,
+    fontWeight: FontWeight.black,
+    color: Colors.primary,
     fontVariant: ['tabular-nums'],
   },
   barTrack: {
-    height: 8,
+    height: 6,
     backgroundColor: Colors.border,
-    borderRadius: 4,
+    borderRadius: 3,
     overflow: 'hidden',
   },
   barFill: {
     height: '100%',
     backgroundColor: Colors.primary,
-    borderRadius: 4,
+    borderRadius: 3,
   },
   barFillDone: {
     backgroundColor: Colors.success,
-  },
-  detail: {
-    fontSize: 11,
-    color: Colors.textMuted,
   },
 });

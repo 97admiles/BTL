@@ -12,7 +12,13 @@
       "Bash(pnpm --filter @battlelearn/db db:generate)",
       "Bash(ls /c/Users/ETK/Desktop/battlelearn/apps/mobile/app/\\\\\\(tabs\\\\\\)/)",
       "Bash(cat /c/Users/ETK/Desktop/battlelearn/apps/mobile/app/\\\\\\(tabs\\\\\\)/_layout.tsx)",
-      "Bash(cat /c/Users/ETK/Desktop/battlelearn/apps/mobile/app/\\\\\\(tabs\\\\\\)/index.tsx)"
+      "Bash(cat /c/Users/ETK/Desktop/battlelearn/apps/mobile/app/\\\\\\(tabs\\\\\\)/index.tsx)",
+      "Bash(npx tsc:*)",
+      "Bash(echo \"Exit code: $?\")",
+      "Bash(cat /c/Users/ETK/Desktop/battlelearn/apps/mobile/app/\\\\\\(tabs\\\\\\)/study.tsx)",
+      "Bash(cat /c/Users/ETK/Desktop/battlelearn/apps/mobile/app/\\\\\\(tabs\\\\\\)/battle.tsx)",
+      "Bash(cat /c/Users/ETK/Desktop/battlelearn/apps/mobile/app/\\\\\\(tabs\\\\\\)/cards.tsx)",
+      "Bash(cat /c/Users/ETK/Desktop/battlelearn/apps/mobile/app/\\\\\\(tabs\\\\\\)/profile.tsx)"
     ]
   }
 }

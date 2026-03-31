@@ -1,14 +1,15 @@
-/**
- * components/study/AnswerOptions.tsx
- *
- * 4지선다 보기 선택 컴포넌트.
- * 선택 전: 기본 스타일
- * 선택 후: 정답(초록)/오답(빨강) + 정답 강조
- */
-
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  StyleSheet,
+  type StyleProp,
+  type TextStyle,
+  type ViewStyle,
+} from 'react-native';
 import { Colors } from '@/constants/colors';
+import { Spacing, BorderRadius, FontSize, FontWeight } from '@/constants/design-tokens';
 
 interface AnswerOptionsProps {
   options: string[];
@@ -33,20 +34,22 @@ export function AnswerOptions({
         const isSelected = selectedIndex === index;
         const isCorrect = index === correctIndex;
 
-        // 정답 발표 후 상태 결정
-        let optionStyle = styles.optionDefault;
-        let labelStyle = styles.labelDefault;
-        let indexStyle = styles.indexDefault;
+        let optionStyle: StyleProp<ViewStyle> = styles.optionDefault;
+        let labelStyle: StyleProp<TextStyle> = styles.labelDefault;
+        let indexStyle: StyleProp<ViewStyle> = styles.indexDefault;
+        let indexTextColor: string = Colors.text;
 
         if (isAnswered) {
           if (isCorrect) {
             optionStyle = styles.optionCorrect;
             labelStyle = styles.labelCorrect;
             indexStyle = styles.indexCorrect;
+            indexTextColor = '#0A0A16';
           } else if (isSelected && !isCorrect) {
             optionStyle = styles.optionWrong;
             labelStyle = styles.labelWrong;
             indexStyle = styles.indexWrong;
+            indexTextColor = '#0A0A16';
           } else {
             optionStyle = styles.optionDimmed;
             labelStyle = styles.labelDimmed;
@@ -54,6 +57,7 @@ export function AnswerOptions({
           }
         } else if (isSelected) {
           optionStyle = styles.optionSelected;
+          indexStyle = styles.indexSelected;
         }
 
         return (
@@ -65,13 +69,16 @@ export function AnswerOptions({
             activeOpacity={0.8}
           >
             <View style={[styles.indexBubble, indexStyle]}>
-              <Text style={[styles.indexText, isAnswered && isCorrect && styles.indexTextDark]}>
+              <Text style={[styles.indexText, { color: indexTextColor }]}>
                 {isAnswered && isCorrect ? '✓' : OPTION_LABELS[index]}
               </Text>
             </View>
             <Text style={[styles.optionText, labelStyle]} numberOfLines={3}>
               {option}
             </Text>
+            {isAnswered && isSelected && !isCorrect && (
+              <Text style={styles.wrongIcon}>✗</Text>
+            )}
           </TouchableOpacity>
         );
       })}
@@ -81,14 +88,14 @@ export function AnswerOptions({
 
 const styles = StyleSheet.create({
   container: {
-    gap: 10,
+    gap: Spacing.md,
   },
   option: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    padding: 14,
-    borderRadius: 12,
+    gap: Spacing.md,
+    padding: Spacing.lg,
+    borderRadius: BorderRadius.md,
     borderWidth: 1.5,
   },
   optionDefault: {
@@ -96,32 +103,36 @@ const styles = StyleSheet.create({
     borderColor: Colors.border,
   },
   optionSelected: {
-    backgroundColor: `${Colors.primary}22`,
+    backgroundColor: `${Colors.primary}18`,
     borderColor: Colors.primary,
   },
   optionCorrect: {
-    backgroundColor: `${Colors.success}22`,
+    backgroundColor: `${Colors.success}1A`,
     borderColor: Colors.success,
+    borderWidth: 2,
   },
   optionWrong: {
-    backgroundColor: `${Colors.danger}22`,
+    backgroundColor: `${Colors.danger}1A`,
     borderColor: Colors.danger,
+    borderWidth: 2,
   },
   optionDimmed: {
     backgroundColor: Colors.surface,
     borderColor: Colors.border,
-    opacity: 0.5,
+    opacity: 0.4,
   },
-  // 인덱스 버블
   indexBubble: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
   },
   indexDefault: {
     backgroundColor: Colors.border,
+  },
+  indexSelected: {
+    backgroundColor: Colors.primary,
   },
   indexCorrect: {
     backgroundColor: Colors.success,
@@ -133,30 +144,30 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.border,
   },
   indexText: {
-    fontSize: 12,
-    fontWeight: '800',
-    color: Colors.text,
+    fontSize: FontSize.md,
+    fontWeight: FontWeight.extrabold,
   },
-  indexTextDark: {
-    color: Colors.background,
-  },
-  // 텍스트
   optionText: {
     flex: 1,
-    fontSize: 14,
-    lineHeight: 20,
+    fontSize: FontSize.base,
+    lineHeight: 22,
   },
   labelDefault: {
     color: Colors.text,
   },
   labelCorrect: {
     color: Colors.success,
-    fontWeight: '600',
+    fontWeight: FontWeight.semibold,
   },
   labelWrong: {
     color: Colors.danger,
   },
   labelDimmed: {
     color: Colors.textMuted,
+  },
+  wrongIcon: {
+    fontSize: FontSize.lg,
+    fontWeight: FontWeight.bold,
+    color: Colors.danger,
   },
 });

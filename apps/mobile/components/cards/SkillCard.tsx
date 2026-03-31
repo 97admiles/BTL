@@ -1,20 +1,37 @@
-/**
- * components/cards/SkillCard.tsx
- *
- * 스킬카드 그리드 아이템 컴포넌트.
- * 카드는 학습 자산 모델임 — 이모지 캐릭터, 레벨, 스탯 바 표시.
- */
-
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Badge } from '@/components/ui/Badge';
 import { Colors } from '@/constants/colors';
+import { Spacing, BorderRadius, FontSize, FontWeight } from '@/constants/design-tokens';
 import type { MockSkillCard } from '@/constants/mock-cards';
 
 interface SkillCardProps {
   card: MockSkillCard;
   onPress: (card: MockSkillCard) => void;
 }
+
+const CATEGORY_TINT: Record<string, string> = {
+  vocabulary: Colors.primary,
+  grammar: Colors.secondary,
+  reading: Colors.accent,
+  business: Colors.danger,
+};
+
+const LEVEL_BORDER: Record<number, string> = {
+  1: Colors.border,
+  2: Colors.secondary,
+  3: Colors.primary,
+  4: Colors.accent,
+  5: '#FFD700',
+};
+
+const LEVEL_GLOW_OPACITY: Record<number, number> = {
+  1: 0,
+  2: 0.1,
+  3: 0.15,
+  4: 0.25,
+  5: 0.4,
+};
 
 function StatBar({ value, max = 100, color }: { value: number; max?: number; color: string }) {
   return (
@@ -38,26 +55,53 @@ const statStyles = StyleSheet.create({
   },
 });
 
+function StarRating({ level }: { level: number }) {
+  return (
+    <Text style={starStyles.text}>
+      {'★'.repeat(level)}
+      {'☆'.repeat(5 - level)}
+    </Text>
+  );
+}
+
+const starStyles = StyleSheet.create({
+  text: {
+    fontSize: FontSize.xs,
+    color: Colors.accent,
+    letterSpacing: 1,
+  },
+});
+
 export function SkillCard({ card, onPress }: SkillCardProps) {
+  const borderColor = LEVEL_BORDER[card.level] ?? Colors.border;
+  const tint = CATEGORY_TINT[card.questionCategory] ?? Colors.primary;
+  const glowOpacity = LEVEL_GLOW_OPACITY[card.level] ?? 0;
+
   return (
     <TouchableOpacity
-      style={styles.container}
+      style={[
+        styles.container,
+        {
+          borderColor,
+          shadowColor: borderColor,
+          shadowOpacity: glowOpacity,
+        },
+      ]}
       onPress={() => onPress(card)}
       activeOpacity={0.85}
     >
-      {/* 이모지 캐릭터 영역 */}
-      <View style={styles.artArea}>
-        <Text style={styles.emoji}>{card.emoji}</Text>
+      <View style={styles.levelCorner}>
+        <Text style={styles.levelText}>Lv.{card.level}</Text>
       </View>
 
-      {/* 카드 정보 */}
-      <View style={styles.info}>
-        <View style={styles.nameRow}>
-          <Text style={styles.name} numberOfLines={1}>{card.name}</Text>
-          <Badge variant="level" value={card.level} />
-        </View>
+      <View style={[styles.artArea, { backgroundColor: `${tint}12` }]}>
+        <Text style={styles.emoji}>{card.emoji}</Text>
+        <StarRating level={card.level} />
+      </View>
 
-        {/* 스탯 바 */}
+      <View style={styles.info}>
+        <Text style={styles.name} numberOfLines={1}>{card.name}</Text>
+
         <View style={styles.stats}>
           <View style={styles.statRow}>
             <Text style={styles.statLabel}>⚔️</Text>
@@ -83,58 +127,65 @@ export function SkillCard({ card, onPress }: SkillCardProps) {
 const styles = StyleSheet.create({
   container: {
     backgroundColor: Colors.surface,
-    borderRadius: 14,
+    borderRadius: BorderRadius.lg,
+    borderWidth: 1.5,
+    overflow: 'hidden',
+    shadowOffset: { width: 0, height: 0 },
+    shadowRadius: 10,
+    elevation: 4,
+    position: 'relative',
+  },
+  levelCorner: {
+    position: 'absolute',
+    top: Spacing.sm,
+    right: Spacing.sm,
+    zIndex: 1,
+    backgroundColor: Colors.surfaceElevated,
+    borderRadius: BorderRadius.sm,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: 2,
     borderWidth: 1,
     borderColor: Colors.border,
-    overflow: 'hidden',
-    // 입체감
-    shadowColor: Colors.primary,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 6,
-    elevation: 4,
+  },
+  levelText: {
+    fontSize: FontSize.xs,
+    fontWeight: FontWeight.bold,
+    color: Colors.accent,
   },
   artArea: {
-    backgroundColor: Colors.surfaceLight,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 18,
+    paddingVertical: Spacing.xl,
+    gap: Spacing.xs,
     borderBottomWidth: 1,
     borderBottomColor: Colors.border,
   },
   emoji: {
-    fontSize: 42,
+    fontSize: 44,
   },
   info: {
-    padding: 10,
-    gap: 8,
-  },
-  nameRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 6,
+    padding: Spacing.md,
+    gap: Spacing.sm,
   },
   name: {
-    flex: 1,
-    fontSize: 13,
-    fontWeight: '700',
+    fontSize: FontSize.md,
+    fontWeight: FontWeight.bold,
     color: Colors.text,
   },
   stats: {
-    gap: 5,
+    gap: Spacing.xs + 1,
   },
   statRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
+    gap: Spacing.xs + 1,
   },
   statLabel: {
-    fontSize: 10,
+    fontSize: FontSize.xs,
     width: 16,
   },
   statNum: {
-    fontSize: 10,
+    fontSize: FontSize.xs,
     color: Colors.textMuted,
     width: 28,
     textAlign: 'right',

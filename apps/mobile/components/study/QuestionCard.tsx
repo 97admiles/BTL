@@ -1,14 +1,9 @@
-/**
- * components/study/QuestionCard.tsx
- *
- * 문제 카드 컴포넌트. 문제 텍스트, 카테고리, 난이도를 표시.
- */
-
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Colors } from '@/constants/colors';
+import { Spacing, BorderRadius, FontSize, FontWeight } from '@/constants/design-tokens';
 import type { MockQuestion } from '@/constants/mock-questions';
 
 interface QuestionCardProps {
@@ -17,7 +12,15 @@ interface QuestionCardProps {
   totalQuestions: number;
 }
 
-const DIFFICULTY_STARS = ['', '★', '★★', '★★★', '★★★★', '★★★★★'];
+const DIFFICULTY_COLOR = [
+  Colors.textMuted,
+  Colors.success,
+  Colors.secondary,
+  Colors.accent,
+  Colors.danger,
+  Colors.primary,
+];
+
 const CATEGORY_LABEL: Record<MockQuestion['category'], string> = {
   vocabulary: '어휘',
   grammar: '문법',
@@ -25,17 +28,35 @@ const CATEGORY_LABEL: Record<MockQuestion['category'], string> = {
   business: '비즈니스',
 };
 
+function DifficultyDots({ level }: { level: number }) {
+  return (
+    <View style={styles.dotsRow}>
+      {[1, 2, 3, 4, 5].map((i) => (
+        <View
+          key={i}
+          style={[
+            styles.dot,
+            i <= level
+              ? { backgroundColor: DIFFICULTY_COLOR[level] }
+              : { backgroundColor: Colors.border },
+          ]}
+        />
+      ))}
+    </View>
+  );
+}
+
 export function QuestionCard({ question, questionNumber, totalQuestions }: QuestionCardProps) {
   return (
     <Card variant="highlight" style={styles.container}>
       <View style={styles.meta}>
         <Badge variant="category" value={CATEGORY_LABEL[question.category]} />
-        <Text style={styles.difficulty}>
-          {DIFFICULTY_STARS[question.difficulty]}
-        </Text>
-        <Text style={styles.counter}>
-          {questionNumber}/{totalQuestions}
-        </Text>
+        <DifficultyDots level={question.difficulty} />
+        <View style={styles.counterBadge}>
+          <Text style={styles.counterText}>
+            {questionNumber}/{totalQuestions}
+          </Text>
+        </View>
       </View>
 
       <Text style={styles.question}>{question.question}</Text>
@@ -45,28 +66,42 @@ export function QuestionCard({ question, questionNumber, totalQuestions }: Quest
 
 const styles = StyleSheet.create({
   container: {
-    gap: 14,
-    minHeight: 120,
+    gap: Spacing.lg,
+    minHeight: 130,
+    borderRadius: BorderRadius.lg,
   },
   meta: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: Spacing.md,
   },
-  difficulty: {
-    fontSize: 12,
-    color: Colors.accent,
+  dotsRow: {
+    flexDirection: 'row',
+    gap: Spacing.xs + 1,
     flex: 1,
   },
-  counter: {
-    fontSize: 12,
-    color: Colors.textMuted,
+  dot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+  },
+  counterBadge: {
+    backgroundColor: Colors.surfaceElevated,
+    borderRadius: BorderRadius.full,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.xs,
+  },
+  counterText: {
+    fontSize: FontSize.sm,
+    color: Colors.textSecondary,
+    fontWeight: FontWeight.bold,
     fontVariant: ['tabular-nums'],
   },
   question: {
-    fontSize: 18,
-    fontWeight: '600',
+    fontSize: FontSize.xl,
+    fontWeight: FontWeight.bold,
     color: Colors.text,
-    lineHeight: 26,
+    lineHeight: 30,
+    letterSpacing: -0.3,
   },
 });
